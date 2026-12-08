@@ -1096,7 +1096,7 @@
                   <button type="button" class="mini-btn">查詢／報到</button>
                 </div>
                 <div style="margin-top:6px;font-size:18px;color:#854d0e;font-weight:800;">
-                  🚗 司機：${item.transport || "未填"} ｜ 道職：${item.role || "道親"}
+                  🚗 司機：${item.transport || "未填"} ｜ 區域道職：${item.role || "道親"}
                 </div>
               `;
               row.querySelector(".mini-btn").addEventListener("click", () => switchToCheckinWithPerson(item.name));
