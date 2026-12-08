@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12/20 道務幹部法會 ‧ 報到與交通查詢</title>
+  <style>
+    :root {
+      --pine: #15803d;
+      --pine-dark: #14532d;
+      --pine-soft: #dcfce7;
+      --berry: #dc2626;
+      --berry-dark: #991b1b;
+      --berry-soft: #fee2e2;
+      --gold: #eab308;
+      --gold-soft: #fef9c3;
+      --ice: #0284c7;
+      --ice-soft: #e0f2fe;
+      --bg: #fdfaf2;
+      --card: #ffffff;
+      --border: #86efac;
+      --text: #111827;
+      --muted: #4b5563;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      font-size: 19px;
+      line-height: 1.5;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header-box {
+      background-color: var(--pine);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+      border: 3px solid #86efac;
+    }
+    .header-sub {
+      font-size: 16px;
+      color: #dcfce7;
+      margin-bottom: 4px;
+      font-weight: 800;
+    }
+    .header-box h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.3;
+    }
+    .header-box p {
+      margin: 0;
+      font-size: 17px;
+      color: #f0fdf4;
+      font-weight: 600;
+    }
+
+    /* 頂部大按鈕分頁 */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .nav-tab {
+      flex: 1;
+      background-color: #ffffff;
+      color: var(--pine-dark);
+      border: 2.5px solid #86efac;
+      border-radius: 14px;
+      padding: 13px 8px;
+      font-size: 18px;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      background-color: var(--pine);
+      color: #ffffff;
+      border-color: var(--pine);
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .card {
+      background-color: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .summary-label {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--pine-dark);
+    }
+    .summary-stat-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .summary-numbers {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .summary-pct {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--berry-dark);
+      background-color: var(--gold-soft);
+      border: 2px solid #fde047;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 16px;
+      background-color: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--pine);
+      transition: width 0.25s ease;
+    }
+    .summary-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .sync-btn {
+      background-color: var(--ice-soft);
+      color: var(--ice);
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--pine-dark);
+      margin: 0;
+    }
+    .walkin-toggle-btn {
+      background-color: var(--gold-soft);
+      color: #854d0e;
+      border: 2px solid #facc15;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    label {
+      display: block;
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    input[type="text"], select {
+      width: 100%;
+      font-size: 22px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2.5px solid #22c55e;
+      background-color: #ffffff;
+      color: var(--text);
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--berry);
+    }
+    .family-hint {
+      font-size: 17px;
+      color: var(--muted);
+      margin: 10px 0 14px;
+      font-weight: 600;
+    }
+    .family-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .person-card {
+      border: 2.5px solid #cbd5e1;
+      background-color: #ffffff;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .person-card.selected {
+      border-color: var(--berry);
+      background-color: #fff5f5;
+    }
+    .person-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 25px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .check-label input[type="checkbox"] {
+      width: 28px;
+      height: 28px;
+      accent-color: var(--berry);
+      cursor: pointer;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .badge.done {
+      background-color: var(--pine-soft);
+      color: var(--pine-dark);
+      border: 1.5px solid #86efac;
+    }
+    .badge.todo {
+      background-color: var(--berry-soft);
+      color: var(--berry-dark);
+      border: 1.5px solid #fca5a5;
+    }
+
+    /* 長輩最關心的：交通車司機超大醒目橫幅 */
+    .driver-banner {
+      background-color: #fef9c3;
+      border: 2.5px solid #eab308;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #854d0e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .driver-banner strong {
+      color: #b91c1c;
+      font-size: 24px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .info-cell span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .person-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .cancel-btn {
+      background-color: #ffffff;
+      color: var(--berry-dark);
+      border: 2px solid #fca5a5;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-submit {
+      width: 100%;
+      background-color: var(--berry);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+    .btn-submit:disabled {
+      background-color: #cbd5e1;
+      color: #475569;
+      box-shadow: none;
+    }
+
+    /* 現場臨時補登卡片 */
+    .walkin-panel {
+      background-color: #fffbeb;
+      border: 2.5px dashed #f59e0b;
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+    .walkin-header {
+      font-size: 21px;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+    .walkin-sub {
+      font-size: 17px;
+      color: #78350f;
+      margin-bottom: 14px;
+    }
+    .walkin-field { margin-bottom: 14px; }
+    .btn-walkin-submit {
+      width: 100%;
+      background-color: var(--pine);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 21px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.6;
+      display: none;
+    }
+    .status-msg.ok {
+      display: block;
+      background-color: var(--pine-soft);
+      border: 2px solid #86efac;
+      color: var(--pine-dark);
+    }
+    .status-msg.err {
+      display: block;
+      background-color: var(--berry-soft);
+      border: 2px solid #fca5a5;
+      color: var(--berry-dark);
+    }
+
+    /* 區域組別方塊 */
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .sq-card {
+      border: 2.5px solid #86efac;
+      background-color: #fcfdfb;
+      border-radius: 16px;
+      padding: 16px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .sq-card.open {
+      border-color: var(--berry);
+      background-color: #fff5f5;
+    }
+    .sq-name { font-size: 20px; font-weight: 900; }
+    .sq-ratio { font-size: 24px; font-weight: 900; color: var(--pine-dark); }
+    .sq-pct {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--berry-dark);
+      background-color: var(--gold-soft);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+    .class-panel {
+      grid-column: 1 / -1;
+      display: none;
+      border: 2.5px solid #86efac;
+      background-color: #fdfaf2;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .class-panel.open { display: block; }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed #bbf7d0;
+    }
+    .panel-title { font-size: 19px; font-weight: 900; color: var(--pine-dark); }
+    .close-panel-btn {
+      background-color: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .roster-row {
+      background-color: #ffffff;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .roster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 20px;
+    }
+    .mini-btn {
+      background-color: var(--gold-soft);
+      color: #854d0e;
+      border: 2px solid #facc15;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 第 2 頁：法會須知 */
+    .notice-list {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 19px;
+      line-height: 1.8;
+    }
+    .notice-list li { margin-bottom: 10px; }
+
+    /* 第 3 頁：名單一覽 */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filter-pill {
+      background-color: #f3f4f6;
+      border: 2px solid #d1d5db;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background-color: var(--pine);
+      color: #ffffff;
+      border-color: var(--pine);
+    }
+    .dir-group {
+      border: 2px solid #bbf7d0;
+      background-color: #fcfdfb;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .dir-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--pine-dark);
+    }
+    .name-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .name-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .name-chip {
+      background-color: #ffffff;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 19px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+    .name-chip.checked {
+      background-color: var(--pine-soft);
+      border-color: #22c55e;
+      color: var(--pine-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-box">
+      <div class="header-sub">基礎忠恕先天道院板橋區｜115年</div>
+      <h1>12/20 道務幹部法會報到站</h1>
+      <p>法會地點：忠恕道院｜日期：115/12/20（日）</p>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="nav-tab active" data-tab="tabCheckin">查交通車＆報到</button>
+      <button type="button" class="nav-tab" data-tab="tabSchedule">法會須知</button>
+      <button type="button" class="nav-tab" data-tab="tabDirectory">各組名單</button>
+    </div>
+
+    <!-- 分頁 1：查交通車＆報到 -->
+    <div id="tabCheckin" class="tab-section active">
+      <div class="card">
+        <div class="summary-top">
+          <div class="summary-label">全場總出席（實到／應到）</div>
+          <div class="summary-stat-group">
+            <span id="totalRatioText" class="summary-numbers">載入中...</span>
+            <span id="totalPctText" class="summary-pct">0%</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="totalProgressBar" class="progress-fill"></div>
+        </div>
+        <div class="summary-meta">
+          <span id="lastSyncText">正在同步名單...</span>
+          <button type="button" id="syncBtn" class="sync-btn">立即更新</button>
+        </div>
+      </div>
+
+      <div class="card" id="checkinCard">
+        <div class="card-title-row">
+          <div class="card-title">查詢交通車司機與報到</div>
+          <button type="button" id="openWalkinBtn" class="walkin-toggle-btn">＋ 現場補登</button>
+        </div>
+
+        <label for="nameInput">請輸入「姓名」或「司機姓名」：</label>
+        <input id="nameInput" type="text" list="nameDatalist" placeholder="點這裡輸入名字..." autocomplete="off" />
+        <datalist id="nameDatalist"></datalist>
+
+        <div id="familyHint" class="family-hint">輸入姓名後，會自動顯示您的「交通車司機」與同車人員，勾選後即可完成報到。</div>
+        <div id="familyCards" class="family-cards"></div>
+
+        <!-- 現場臨時補登卡片 -->
+        <div id="walkinPanel" class="walkin-panel" style="display:none;">
+          <div class="walkin-header">➕ 現場臨時補登報到</div>
+          <div class="walkin-sub">名單中查無資料時，請填寫下方欄位直接補登進名單並完成報到：</div>
+
+          <div class="walkin-field">
+            <label for="walkinName">姓名 *</label>
+            <input type="text" id="walkinName" placeholder="請輸入姓名" />
+          </div>
+
+          <div class="walkin-field">
+            <label for="walkinGender">乾／坤（性別）</label>
+            <select id="walkinGender">
+              <option value="乾">乾（男）</option>
+              <option value="坤">坤（女）</option>
+              <option value="">不指定</option>
+            </select>
+          </div>
+
+          <div class="walkin-field">
+            <label for="walkinRole">區域道職</label>
+            <input type="text" id="walkinRole" placeholder="如：壇主、副壇主、班員、幹部" />
+          </div>
+
+          <div class="walkin-field">
+            <label for="walkinGroup">區域組別</label>
+            <input type="text" id="walkinGroup" placeholder="如：1、2（留白記為「現場臨時」）" />
+          </div>
+
+          <div class="walkin-field">
+            <label for="walkinTransport">交通方式／司機姓名</label>
+            <input type="text" id="walkinTransport" placeholder="如：自行前往、徐忠良" />
+          </div>
+
+          <button type="button" id="submitWalkinBtn" class="btn-walkin-submit">確認現場補登並報到</button>
+        </div>
+
+        <button type="button" id="submitCheckinBtn" class="btn-submit" style="display:none;">點我確認報到</button>
+        <div id="statusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">各組出席統計（點方塊看未到名單）</div>
+        <div id="classGridContainer" class="class-grid"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：法會須知 -->
+    <div id="tabSchedule" class="tab-section">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">12/20 道務幹部法會提醒</div>
+        <ul class="notice-list">
+          <li><strong>法會日期：</strong>115 年 12 月 20 日（星期日）</li>
+          <li><strong>法會地點：</strong>忠恕道院</li>
+          <li><strong>交通車查詢：</strong>請點上方「查交通車＆報到」，輸入自己的名字，黃色大框框就會顯示您的<strong>交通車司機姓名</strong>。</li>
+          <li><strong>代為報到：</strong>司機或同車道親輸入任一人名字，會自動帶出<strong>同一台車的所有人員</strong>，可一次全部勾選報到。</li>
+          <li><strong>現場臨時參加：</strong>若名單上還沒有名字，請按右上角「＋ 現場補登」即可建檔報到。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 分頁 3：各組名單 -->
+    <div id="tabDirectory" class="tab-section">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">各組名單一覽（點名字直接查詢）</div>
+        <div style="margin-bottom:12px;">
+          <input id="dirSearchInput" type="text" placeholder="搜尋姓名、司機或組別..." />
+        </div>
+        <div id="dirFilterPills" class="filter-pills"></div>
+        <div id="dirListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbwORHlReKPv75XtHjChmryzLMRXnAVfOW-22y8zsboY8cW19ZTdP9gOjkI9k-g7J1h-TA/exec";
+
+    let members = [];
+    let expandedGroup = null;
+    let selectedKeys = new Set();
+    let dirSelectedGroup = "全部";
+    let manualWalkinOpen = false;
+
+    const totalRatioText = document.getElementById("totalRatioText");
+    const totalPctText = document.getElementById("totalPctText");
+    const totalProgressBar = document.getElementById("totalProgressBar");
+    const lastSyncText = document.getElementById("lastSyncText");
+    const syncBtn = document.getElementById("syncBtn");
+
+    const nameInput = document.getElementById("nameInput");
+    const nameDatalist = document.getElementById("nameDatalist");
+    const familyHint = document.getElementById("familyHint");
+    const familyCards = document.getElementById("familyCards");
+    const submitCheckinBtn = document.getElementById("submitCheckinBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const classGridContainer = document.getElementById("classGridContainer");
+
+    const openWalkinBtn = document.getElementById("openWalkinBtn");
+    const walkinPanel = document.getElementById("walkinPanel");
+    const walkinName = document.getElementById("walkinName");
+    const walkinGender = document.getElementById("walkinGender");
+    const walkinRole = document.getElementById("walkinRole");
+    const walkinGroup = document.getElementById("walkinGroup");
+    const walkinTransport = document.getElementById("walkinTransport");
+    const submitWalkinBtn = document.getElementById("submitWalkinBtn");
+
+    const dirSearchInput = document.getElementById("dirSearchInput");
+    const dirFilterPills = document.getElementById("dirFilterPills");
+    const dirListContainer = document.getElementById("dirListContainer");
+
+    openWalkinBtn.addEventListener("click", () => {
+      manualWalkinOpen = !manualWalkinOpen;
+      walkinPanel.style.display = manualWalkinOpen ? "block" : "none";
+      if (manualWalkinOpen && nameInput.value.trim() && !walkinName.value.trim()) {
+        walkinName.value = nameInput.value.trim();
+      }
+    });
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = btn.getAttribute("data-tab");
+        document.getElementById(targetId).classList.add("active");
+        if (targetId === "tabDirectory") renderDirectory();
+      });
+    });
+
+    function switchToCheckinWithPerson(name) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.querySelector('[data-tab="tabCheckin"]').classList.add("active");
+      document.getElementById("tabCheckin").classList.add("active");
+
+      selectedKeys.clear();
+      manualWalkinOpen = false;
+      nameInput.value = name;
+      renderFamilyCards();
+      document.getElementById("checkinCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function personKey(p) {
+      return `${p.group || ""}__${p.name || ""}`;
+    }
+
+    function refreshNameDatalist() {
+      const names = Array.from(new Set(members.map(m => m.name).filter(Boolean)));
+      nameDatalist.innerHTML = "";
+      names.forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        nameDatalist.appendChild(opt);
+      });
+    }
+
+    // 判斷是否為具體司機名字（排除「安排妥當」、「自行前往」等通用字眼）
+    function isSpecificDriver(transportStr) {
+      const t = (transportStr || "").trim();
+      if (!t) return false;
+      const genericWords = ["安排妥當", "自行前往", "自理", "請假", "無"];
+      return !genericWords.includes(t);
+    }
+
+    // 找出本人，以及搭乘同一位司機車輛的同車道親
+    function findPersonAndCarpool(queryName) {
+      const q = (queryName || "").trim();
+      if (!q) return [];
+
+      const exactMatches = members.filter(m => m.name === q);
+      const baseMatches = exactMatches.length > 0
+        ? exactMatches
+        : members.filter(m => m.name.includes(q) || (m.transport && m.transport.includes(q)));
+
+      if (baseMatches.length === 0) return [];
+
+      const drivers = new Set();
+      baseMatches.forEach(m => {
+        if (isSpecificDriver(m.transport)) drivers.add(m.transport.trim());
+        drivers.add(m.name.trim());
+      });
+
+      const relatedMap = new Map();
+      baseMatches.forEach(m => relatedMap.set(personKey(m), m));
+
+      members.forEach(m => {
+        const drv = (m.transport || "").trim();
+        if (drv && isSpecificDriver(drv) && drivers.has(drv)) {
+          relatedMap.set(personKey(m), m);
+        }
+      });
+
+      return Array.from(relatedMap.values());
+    }
+
+    function renderFamilyCards() {
+      const q = nameInput.value.trim();
+      if (!q) {
+        familyHint.textContent = "輸入姓名後，會自動顯示您的「交通車司機」與同車人員，勾選後即可完成報到。";
+        familyCards.innerHTML = "";
+        submitCheckinBtn.style.display = "none";
+        walkinPanel.style.display = manualWalkinOpen ? "block" : "none";
+        return;
+      }
+
+      const group = findPersonAndCarpool(q);
+      if (group.length === 0) {
+        familyHint.textContent = `名單中找不到「${q}」，請直接在下方填寫資料完成「現場臨時補登報到」：`;
+        familyCards.innerHTML = "";
+        submitCheckinBtn.style.display = "none";
+        walkinName.value = q;
+        walkinPanel.style.display = "block";
+        return;
+      }
+
+      if (!manualWalkinOpen) walkinPanel.style.display = "none";
+
+      familyHint.textContent = `共找到 ${group.length} 位關聯／同車人員（請打勾要報到的人員）：`;
+      familyCards.innerHTML = "";
+
+      group.forEach(item => {
+        const key = personKey(item);
+        const isSelected = selectedKeys.has(key);
+
+        const card = document.createElement("div");
+        card.className = `person-card ${isSelected ? "selected" : ""}`;
+
+        const top = document.createElement("div");
+        top.className = "person-top";
+
+        const checkLabel = document.createElement("label");
+        checkLabel.className = "check-label";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isSelected;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) selectedKeys.add(key);
+          else selectedKeys.delete(key);
+          renderFamilyCards();
+        });
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = `${item.name}${item.gender ? `（${item.gender}）` : ""}`;
+
+        checkLabel.appendChild(checkbox);
+        checkLabel.appendChild(nameSpan);
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = `badge ${item.checked ? "done" : "todo"}`;
+        statusBadge.textContent = item.checked ? `✓ 已報到 ${item.checkinTime || ""}` : "尚未報到";
+
+        top.appendChild(checkLabel);
+        top.appendChild(statusBadge);
+
+        // 交通車司機超大醒目橫幅
+        const driverBox = document.createElement("div");
+        driverBox.className = "driver-banner";
+        const driverText = item.transport || "未填寫（請洽區域窗口）";
+        driverBox.innerHTML = `🚗 交通車司機：<strong>${driverText}</strong>`;
+
+        const grid = document.createElement("div");
+        grid.className = "info-grid";
+        grid.innerHTML = `
+          <div class="info-cell"><span>區域組別：</span><strong>${item.group || "—"}</strong></div>
+          <div class="info-cell"><span>區域道職：</span><strong>${item.role || "道親"}</strong></div>
+        `;
+
+        card.appendChild(top);
+        card.appendChild(driverBox);
+        card.appendChild(grid);
+
+        if (item.checked) {
+          const actions = document.createElement("div");
+          actions.className = "person-actions";
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "cancel-btn";
+          cancelBtn.textContent = "取消報到";
+          cancelBtn.addEventListener("click", () => handleCancelCheckin(item));
+          actions.appendChild(cancelBtn);
+          card.appendChild(actions);
+        }
+
+        familyCards.appendChild(card);
+      });
+
+      submitCheckinBtn.style.display = "block";
+    }
+
+    submitWalkinBtn.addEventListener("click", async () => {
+      statusMsg.className = "status-msg";
+      statusMsg.style.display = "none";
+
+      const wName = walkinName.value.trim();
+      if (!wName) {
+        statusMsg.className = "status-msg err";
+        statusMsg.textContent = "請先輸入要補登的姓名。";
+        return;
+      }
+
+      submitWalkinBtn.disabled = true;
+      submitWalkinBtn.textContent = "補登傳送中...";
+
+      try {
+        const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" });
+        const wGroupRaw = walkinGroup.value.trim();
+        const wGroupDisplay = wGroupRaw ? (isNaN(wGroupRaw) ? wGroupRaw : `第 ${wGroupRaw} 組`) : "現場臨時";
+
+        await fetch(ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "walkin",
+            name: wName,
+            gender: walkinGender.value,
+            role: walkinRole.value.trim() || "現場補登",
+            group: wGroupRaw || "現場臨時",
+            transport: walkinTransport.value.trim() || "自行前往"
+          })
+        });
+
+        members.push({
+          name: wName,
+          gender: walkinGender.value,
+          role: walkinRole.value.trim() || "現場補登",
+          transport: walkinTransport.value.trim() || "自行前往",
+          group: wGroupDisplay,
+          rawGroup: wGroupRaw || "現場臨時",
+          status: "已報到(臨時)",
+          checkinTime: nowStr,
+          checked: true
+        });
+
+        manualWalkinOpen = false;
+        walkinPanel.style.display = "none";
+        walkinName.value = "";
+        nameInput.value = wName;
+
+        refreshNameDatalist();
+        renderSummaryAndGroups();
+        renderFamilyCards();
+        renderDirectory();
+
+        statusMsg.className = "status-msg ok";
+        statusMsg.innerHTML = `✅ <strong>現場補登並報到成功：</strong>${wName}`;
+        setTimeout(syncFromSheet, 1800);
+      } catch (err) {
+        statusMsg.className = "status-msg err";
+        statusMsg.textContent = "網路連線異常，請再試一次。";
+      } finally {
+        submitWalkinBtn.disabled = false;
+        submitWalkinBtn.textContent = "確認現場補登並報到";
+      }
+    });
+
+    async function handleCancelCheckin(item) {
+      if (!confirm(`確定要取消「${item.name}」的報到嗎？`)) return;
+      try {
+        await fetch(ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "cancel", group: item.rawGroup, name: item.name })
+        });
+        members = members.map(m => personKey(m) === personKey(item) ? { ...m, checked: false, status: "", checkinTime: "" } : m);
+        renderSummaryAndGroups();
+        renderFamilyCards();
+        renderDirectory();
+        statusMsg.className = "status-msg ok";
+        statusMsg.textContent = `已取消 ${item.name} 的報到。`;
+        setTimeout(syncFromSheet, 1500);
+      } catch (err) {
+        statusMsg.className = "status-msg err";
+        statusMsg.textContent = "取消失敗，請稍後再試。";
+      }
+    }
+
+    submitCheckinBtn.addEventListener("click", async () => {
+      statusMsg.className = "status-msg";
+      statusMsg.style.display = "none";
+
+      const targets = members.filter(m => selectedKeys.has(personKey(m)));
+      if (targets.length === 0) {
+        statusMsg.className = "status-msg err";
+        statusMsg.textContent = "請先打勾要報到的人員喔！";
+        return;
+      }
+
+      submitCheckinBtn.disabled = true;
+      submitCheckinBtn.textContent = "報到傳送中...";
+
+      try {
+        const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" });
+        for (const p of targets) {
+          await fetch(ENDPOINT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "checkin", group: p.rawGroup, name: p.name })
+          });
+        }
+
+        const targetSet = new Set(targets.map(personKey));
+        members = members.map(m => targetSet.has(personKey(m)) ? { ...m, checked: true, status: "已報到", checkinTime: nowStr } : m);
+
+        selectedKeys.clear();
+        renderSummaryAndGroups();
+        renderFamilyCards();
+        renderDirectory();
+
+        statusMsg.className = "status-msg ok";
+        statusMsg.innerHTML = `✅ <strong>報到完成（共 ${targets.length} 位）：</strong><br>` +
+          targets.map(t => `${t.name}（司機：${t.transport || "未填"}）`).join("<br>");
+
+        setTimeout(syncFromSheet, 1500);
+      } catch (err) {
+        statusMsg.className = "status-msg err";
+        statusMsg.textContent = "送出失敗，請再試一次。";
+      } finally {
+        submitCheckinBtn.disabled = false;
+        submitCheckinBtn.textContent = "點我確認報到";
+      }
+    });
+
+    function renderSummaryAndGroups() {
+      const totalExpected = members.length;
+      const totalChecked = members.filter(m => m.checked).length;
+      const totalPct = totalExpected > 0 ? Math.round((totalChecked / totalExpected) * 100) : 0;
+
+      totalRatioText.textContent = `${totalChecked} / ${totalExpected}`;
+      totalPctText.textContent = `${totalPct}%`;
+      totalProgressBar.style.width = `${totalPct}%`;
+
+      const groupOrder = [];
+      const groupMap = new Map();
+      members.forEach(m => {
+        const grp = m.group || "未分組";
+        if (!groupMap.has(grp)) {
+          groupOrder.push(grp);
+          groupMap.set(grp, []);
+        }
+        groupMap.get(grp).push(m);
+      });
+
+      classGridContainer.innerHTML = "";
+      if (groupOrder.length === 0) {
+        classGridContainer.innerHTML = `<div style="grid-column:1/-1;color:#6b7280;">尚無名單資料，請按「立即更新」。</div>`;
+        return;
+      }
+
+      groupOrder.forEach((grp, idx) => {
+        const list = groupMap.get(grp) || [];
+        const expected = list.length;
+        const checked = list.filter(m => m.checked).length;
+        const pct = expected > 0 ? Math.round((checked / expected) * 100) : 0;
+        const isOpen = expandedGroup === grp;
+
+        const sqCard = document.createElement("div");
+        sqCard.className = `sq-card ${isOpen ? "open" : ""}`;
+        sqCard.innerHTML = `
+          <div class="sq-name">${grp}</div>
+          <div class="sq-ratio">${checked} / ${expected}</div>
+          <div class="sq-pct">${pct}%</div>
+        `;
+        sqCard.addEventListener("click", () => {
+          expandedGroup = expandedGroup === grp ? null : grp;
+          renderSummaryAndGroups();
+        });
+        classGridContainer.appendChild(sqCard);
+
+        const isEndOfRow = ((idx + 1) % 2 === 0) || (idx === groupOrder.length - 1);
+        if (isEndOfRow && expandedGroup) {
+          const openIndex = groupOrder.indexOf(expandedGroup);
+          if (Math.floor(openIndex / 2) === Math.floor(idx / 2)) {
+            const openList = groupMap.get(expandedGroup) || [];
+            const sorted = [...openList].sort((a, b) => Number(a.checked) - Number(b.checked));
+
+            const panel = document.createElement("div");
+            panel.className = "class-panel open";
+            panel.innerHTML = `
+              <div class="panel-header">
+                <div class="panel-title">${expandedGroup} 名單（未到排前面）</div>
+                <button type="button" class="close-panel-btn">收合</button>
+              </div>
+            `;
+            panel.querySelector(".close-panel-btn").addEventListener("click", () => {
+              expandedGroup = null;
+              renderSummaryAndGroups();
+            });
+
+            sorted.forEach(item => {
+              const row = document.createElement("div");
+              row.className = "roster-row";
+              row.innerHTML = `
+                <div class="roster-top">
+                  <div>
+                    <strong>${item.name}</strong>
+                    ${item.checked
+                      ? `<span class="badge done">已報到</span>`
+                      : `<span class="badge todo">未到</span>`}
+                  </div>
+                  <button type="button" class="mini-btn">查詢／報到</button>
+                </div>
+                <div style="margin-top:6px;font-size:18px;color:#854d0e;font-weight:800;">
+                  🚗 司機：${item.transport || "未填"} ｜ 道職：${item.role || "道親"}
+                </div>
+              `;
+              row.querySelector(".mini-btn").addEventListener("click", () => switchToCheckinWithPerson(item.name));
+              panel.appendChild(row);
+            });
+
+            classGridContainer.appendChild(panel);
+          }
+        }
+      });
+    }
+
+    function renderDirectory() {
+      const groupOrder = [];
+      const groupMap = new Map();
+      members.forEach(m => {
+        const grp = m.group || "未分組";
+        if (!groupMap.has(grp)) {
+          groupOrder.push(grp);
+          groupMap.set(grp, []);
+        }
+        groupMap.get(grp).push(m);
+      });
+
+      const filters = ["全部", ...groupOrder];
+      if (!filters.includes(dirSelectedGroup)) dirSelectedGroup = "全部";
+
+      dirFilterPills.innerHTML = "";
+      filters.forEach(f => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `filter-pill ${dirSelectedGroup === f ? "active" : ""}`;
+        pill.textContent = f;
+        pill.addEventListener("click", () => {
+          dirSelectedGroup = f;
+          renderDirectory();
+        });
+        dirFilterPills.appendChild(pill);
+      });
+
+      const kw = (dirSearchInput.value || "").trim();
+      dirListContainer.innerHTML = "";
+
+      const visibleGroups = dirSelectedGroup === "全部" ? groupOrder : [dirSelectedGroup];
+      visibleGroups.forEach(grp => {
+        const list = (groupMap.get(grp) || []).filter(m => {
+          if (!kw) return true;
+          return (m.name && m.name.includes(kw)) ||
+                 (m.transport && m.transport.includes(kw)) ||
+                 (m.group && m.group.includes(kw));
+        });
+        if (list.length === 0) return;
+
+        const box = document.createElement("div");
+        box.className = "dir-group";
+        box.innerHTML = `<div class="dir-head"><span>${grp}</span><span>共 ${list.length} 人</span></div>`;
+
+        const chips = document.createElement("div");
+        chips.className = "name-chips";
+        list.forEach(item => {
+          const chip = document.createElement("div");
+          chip.className = `name-chip ${item.checked ? "checked" : ""}`;
+          chip.textContent = item.name;
+          chip.addEventListener("click", () => switchToCheckinWithPerson(item.name));
+          chips.appendChild(chip);
+        });
+        box.appendChild(chips);
+        dirListContainer.appendChild(box);
+      });
+    }
+
+    async function syncFromSheet() {
+      syncBtn.disabled = true;
+      syncBtn.textContent = "更新中...";
+      try {
+        const res = await fetch(`${ENDPOINT_URL}?t=${Date.now()}`, { method: "GET" });
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.members)) {
+          members = json.members;
+          refreshNameDatalist();
+          renderSummaryAndGroups();
+          renderDirectory();
+          if (nameInput.value.trim()) renderFamilyCards();
+
+          const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" });
+          lastSyncText.textContent = `最後更新：${nowStr}（共 ${members.length} 人）`;
+        } else {
+          lastSyncText.textContent = "同步資料異常，請檢查工作表名稱是否為「115年」";
+        }
+      } catch (err) {
+        lastSyncText.textContent = "同步失敗，請按「立即更新」再試";
+      } finally {
+        syncBtn.disabled = false;
+        syncBtn.textContent = "立即更新";
+      }
+    }
+
+    nameInput.addEventListener("input", () => {
+      selectedKeys.clear();
+      renderFamilyCards();
+    });
+    dirSearchInput.addEventListener("input", renderDirectory);
+    syncBtn.addEventListener("click", syncFromSheet);
+
+    syncFromSheet();
+    setInterval(syncFromSheet, 20000);
+  </script>
+</body>
+</html>
