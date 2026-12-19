@@ -270,13 +270,13 @@
       border: 1.5px solid #fca5a5;
     }
 
-    /* 長輩最關心的：交通車司機超大醒目橫幅 */
+    /* 交通車司機超大醒目橫幅 */
     .driver-banner {
       background-color: #fef9c3;
       border: 2.5px solid #eab308;
       border-radius: 14px;
       padding: 12px 16px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 22px;
       font-weight: 900;
       color: #854d0e;
@@ -288,6 +288,29 @@
     .driver-banner strong {
       color: #b91c1c;
       font-size: 24px;
+    }
+
+    /* 下午討論組別醒目橫幅 */
+    .discuss-banner {
+      background-color: #dcfce7;
+      border: 2.5px solid #16a34a;
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      font-size: 21px;
+      font-weight: 900;
+      color: #14532d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .discuss-banner strong {
+      background-color: #15803d;
+      color: #ffffff;
+      padding: 2px 12px;
+      border-radius: 10px;
+      font-size: 22px;
     }
 
     .info-grid {
@@ -587,7 +610,7 @@
         <input id="nameInput" type="text" list="nameDatalist" placeholder="點這裡輸入名字..." autocomplete="off" />
         <datalist id="nameDatalist"></datalist>
 
-        <div id="familyHint" class="family-hint">輸入姓名後，會自動顯示您的「交通車司機」與同車人員，勾選後即可完成報到。</div>
+        <div id="familyHint" class="family-hint">輸入姓名後，會自動顯示您的「交通車司機」、「下午討論組別」與同車人員，勾選後即可完成報到。</div>
         <div id="familyCards" class="family-cards"></div>
 
         <!-- 現場臨時補登卡片 -->
@@ -645,6 +668,7 @@
           <li><strong>法會日期：</strong>115 年 12 月 20 日（星期日）</li>
           <li><strong>法會地點：</strong>忠恕道院</li>
           <li><strong>交通車查詢：</strong>請點上方「查交通車＆報到」，輸入自己的名字，黃色大框框就會顯示您的<strong>交通車司機姓名</strong>。</li>
+          <li><strong>下午討論組別：</strong>15:30～16:30 討論時段，綠色框框會顯示您的<strong>討論組別</strong>（1A～1C 區域方針與目標、2A～2C 壇務小組+1、3A～3C 海外道務推動）。</li>
           <li><strong>代為報到：</strong>司機或同車道親輸入任一人名字，會自動帶出<strong>同一台車的所有人員</strong>，可一次全部勾選報到。</li>
           <li><strong>現場臨時參加：</strong>若名單上還沒有名字，請按右上角「＋ 現場補登」即可建檔報到。</li>
         </ul>
@@ -656,7 +680,7 @@
       <div class="card">
         <div class="card-title" style="margin-bottom:12px;">各組名單一覽（點名字直接查詢）</div>
         <div style="margin-bottom:12px;">
-          <input id="dirSearchInput" type="text" placeholder="搜尋姓名、司機或組別..." />
+          <input id="dirSearchInput" type="text" placeholder="搜尋姓名、司機、組別或討論組..." />
         </div>
         <div id="dirFilterPills" class="filter-pills"></div>
         <div id="dirListContainer"></div>
@@ -746,7 +770,6 @@
       });
     }
 
-    // 判斷是否為具體司機名字（排除「安排妥當」、「自行前往」等通用字眼）
     function isSpecificDriver(transportStr) {
       const t = (transportStr || "").trim();
       if (!t) return false;
@@ -754,7 +777,6 @@
       return !genericWords.includes(t);
     }
 
-    // 找出本人，以及搭乘同一位司機車輛的同車道親
     function findPersonAndCarpool(queryName) {
       const q = (queryName || "").trim();
       if (!q) return [];
@@ -788,7 +810,7 @@
     function renderFamilyCards() {
       const q = nameInput.value.trim();
       if (!q) {
-        familyHint.textContent = "輸入姓名後，會自動顯示您的「交通車司機」與同車人員，勾選後即可完成報到。";
+        familyHint.textContent = "輸入姓名後，會自動顯示您的「交通車司機」、「下午討論組別」與同車人員，勾選後即可完成報到。";
         familyCards.innerHTML = "";
         submitCheckinBtn.style.display = "none";
         walkinPanel.style.display = manualWalkinOpen ? "block" : "none";
@@ -851,6 +873,12 @@
         const driverText = item.transport || "未填寫（請洽區域窗口）";
         driverBox.innerHTML = `🚗 交通車司機：<strong>${driverText}</strong>`;
 
+        // 下午討論組別醒目橫幅
+        const discussBox = document.createElement("div");
+        discussBox.className = "discuss-banner";
+        const discussText = item.discussGroup || "現場安排";
+        discussBox.innerHTML = `🪑 下午討論組別：<strong>${discussText}</strong>`;
+
         const grid = document.createElement("div");
         grid.className = "info-grid";
         grid.innerHTML = `
@@ -860,6 +888,7 @@
 
         card.appendChild(top);
         card.appendChild(driverBox);
+        card.appendChild(discussBox);
         card.appendChild(grid);
 
         if (item.checked) {
@@ -920,6 +949,7 @@
           transport: walkinTransport.value.trim() || "自行前往",
           group: wGroupDisplay,
           rawGroup: wGroupRaw || "現場臨時",
+          discussGroup: "現場安排",
           status: "已報到(臨時)",
           checkinTime: nowStr,
           checked: true
@@ -1004,7 +1034,7 @@
 
         statusMsg.className = "status-msg ok";
         statusMsg.innerHTML = `✅ <strong>報到完成（共 ${targets.length} 位）：</strong><br>` +
-          targets.map(t => `${t.name}（司機：${t.transport || "未填"}）`).join("<br>");
+          targets.map(t => `${t.name}（司機：${t.transport || "未填"}｜下午討論：${t.discussGroup || "現場安排"}）`).join("<br>");
 
         setTimeout(syncFromSheet, 1500);
       } catch (err) {
@@ -1096,7 +1126,7 @@
                   <button type="button" class="mini-btn">查詢／報到</button>
                 </div>
                 <div style="margin-top:6px;font-size:18px;color:#854d0e;font-weight:800;">
-                  🚗 司機：${item.transport || "未填"} ｜ 區域道職：${item.role || "道親"}
+                  🚗 司機：${item.transport || "未填"} ｜ 🪑 討論：${item.discussGroup || "現場安排"}
                 </div>
               `;
               row.querySelector(".mini-btn").addEventListener("click", () => switchToCheckinWithPerson(item.name));
@@ -1146,7 +1176,8 @@
           if (!kw) return true;
           return (m.name && m.name.includes(kw)) ||
                  (m.transport && m.transport.includes(kw)) ||
-                 (m.group && m.group.includes(kw));
+                 (m.group && m.group.includes(kw)) ||
+                 (m.discussGroup && m.discussGroup.includes(kw));
         });
         if (list.length === 0) return;
 
