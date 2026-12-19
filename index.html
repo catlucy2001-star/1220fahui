@@ -166,6 +166,15 @@
       background-color: #15803d; color: #ffffff; padding: 2px 12px;
       border-radius: 10px; font-size: 22px;
     }
+    .role-badge {
+      background-color: #dc2626;
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      display: inline-block;
+    }
 
     .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; font-size: 18px; color: var(--text); }
     .info-cell span { color: var(--muted); font-weight: 700; }
@@ -406,10 +415,25 @@
     <!-- 分頁 2：下午討論＆留言 -->
     <div id="tabDiscuss" class="tab-section">
       <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">⭐ 各組小組長與紀錄手名單</div>
+        <div style="font-size:18px;line-height:1.75;color:#111827;">
+          • <strong>方針A</strong>｜小組長：蕭金生 ／ 紀錄：熊瑋婷<br>
+          • <strong>方針B</strong>｜小組長：林麗峰 ／ 紀錄：李佳蓉<br>
+          • <strong>方針C</strong>｜小組長：劉清華 ／ 紀錄：李昀<br>
+          • <strong>壇務A</strong>｜小組長：湯勇煌 ／ 紀錄：孔佳靜<br>
+          • <strong>壇務B</strong>｜小組長：嚴貴貞 ／ 紀錄：林麗端<br>
+          • <strong>壇務C</strong>｜小組長：陳美吟 ／ 紀錄：簡鈺明<br>
+          • <strong>海外A</strong>｜小組長：劉秀碧 ／ 紀錄：侯世達<br>
+          • <strong>海外B</strong>｜小組長：龔雅靜 ／ 紀錄：簡瑜廷<br>
+          • <strong>海外C</strong>｜小組長：周立人 ／ 紀錄：翁耀堂
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-title" style="margin-bottom:12px;">15:30～16:30 下午分組討論指南</div>
         <div class="time-tip">
           ⏰ <strong>控時建議（60 分鐘）：</strong><br>
-          • 15:30～15:35 入座、選出組長／紀錄／報告人<br>
+          • 15:30～15:35 入座、確認小組長／紀錄手<br>
           • 15:35～16:05 專心深挖本組 1 個題目（寫出<strong>誰去做、何時做、怎麼做</strong>）<br>
           • 16:05～16:30 各組重點分享（或直接在下方留言回傳）
         </div>
@@ -576,7 +600,6 @@
       });
     });
 
-    // 自動連動討論主題下拉選單
     discGroupSelect.addEventListener("change", () => {
       const g = discGroupSelect.value;
       if (g.startsWith("方針")) discTopicSelect.value = "1. 區域方針與目標落實";
@@ -657,12 +680,12 @@
     refreshDiscBtn.addEventListener("click", loadDiscussions);
 
     function escapeHtml(str) {
-   return String(str || "")
-     .replace(/&/g, "&amp;")
-     .replace(/</g, "&lt;")
-     .replace(/>/g, "&gt;")
-     .replace(/"/g, "&quot;");
- }
+      return String(str || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
 
     function switchToCheckinWithPerson(name) {
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
@@ -781,7 +804,8 @@
 
         const discussBox = document.createElement("div");
         discussBox.className = "discuss-banner";
-        discussBox.innerHTML = `🪑 下午討論組別：<strong>${escapeHtml(item.discussGroup || "現場安排")}</strong>`;
+        const roleTag = item.discussRole ? `<span class="role-badge">★ ${escapeHtml(item.discussRole)}</span>` : "";
+        discussBox.innerHTML = `🪑 下午討論組別：<strong>${escapeHtml(item.discussGroup || "現場安排")}</strong> ${roleTag}`;
 
         const grid = document.createElement("div");
         grid.className = "info-grid";
@@ -847,7 +871,7 @@
           role: walkinRole.value.trim() || "現場補登",
           transport: walkinTransport.value.trim() || "自行前往",
           group: wGroupDisplay, rawGroup: wGroupRaw || "現場臨時",
-          discussGroup: "現場安排", status: "已報到(臨時)",
+          discussGroup: "現場安排", discussRole: "", status: "已報到(臨時)",
           checkinTime: nowStr, checked: true
         });
         manualWalkinOpen = false;
@@ -923,7 +947,7 @@
         renderDirectory();
         statusMsg.className = "status-msg ok";
         statusMsg.innerHTML = `✅ <strong>報到完成（共 ${targets.length} 位）：</strong><br>` +
-          targets.map(t => `${escapeHtml(t.name)}（司機：${escapeHtml(t.transport || "未填")}｜下午討論：${escapeHtml(t.discussGroup || "現場安排")}）`).join("<br>");
+          targets.map(t => `${escapeHtml(t.name)}（司機：${escapeHtml(t.transport || "未填")}｜下午討論：${escapeHtml(t.discussGroup || "現場安排")}${t.discussRole ? ` ★${escapeHtml(t.discussRole)}` : ""}）`).join("<br>");
         setTimeout(syncFromSheet, 1500);
       } catch (err) {
         statusMsg.className = "status-msg err";
@@ -999,10 +1023,11 @@
             sorted.forEach(item => {
               const row = document.createElement("div");
               row.className = "roster-row";
+              const roleBadge = item.discussRole ? ` <span class="role-badge" style="font-size:15px;">★ ${escapeHtml(item.discussRole)}</span>` : "";
               row.innerHTML = `
                 <div class="roster-top">
                   <div>
-                    <strong>${escapeHtml(item.name)}</strong>
+                    <strong>${escapeHtml(item.name)}</strong>${roleBadge}
                     ${item.checked ? `<span class="badge done">已報到</span>` : `<span class="badge todo">未到</span>`}
                   </div>
                   <button type="button" class="mini-btn">查詢／報到</button>
@@ -1050,7 +1075,8 @@
           return (m.name && m.name.includes(kw)) ||
                  (m.transport && m.transport.includes(kw)) ||
                  (m.group && m.group.includes(kw)) ||
-                 (m.discussGroup && m.discussGroup.includes(kw));
+                 (m.discussGroup && m.discussGroup.includes(kw)) ||
+                 (m.discussRole && m.discussRole.includes(kw));
         });
         if (list.length === 0) return;
 
@@ -1062,7 +1088,7 @@
         list.forEach(item => {
           const chip = document.createElement("div");
           chip.className = `name-chip ${item.checked ? "checked" : ""}`;
-          chip.textContent = item.name;
+          chip.textContent = item.discussRole ? `★ ${item.name}` : item.name;
           chip.addEventListener("click", () => switchToCheckinWithPerson(item.name));
           chips.appendChild(chip);
         });
