@@ -221,6 +221,7 @@
     }
     .sq-card.open { border-color: var(--berry); background-color: #fff5f5; }
     .sq-name { font-size: 20px; font-weight: 900; }
+    .sq-sub { font-size: 14px; color: var(--muted); font-weight: 700; line-height: 1.35; }
     .sq-ratio { font-size: 24px; font-weight: 900; color: var(--pine-dark); }
     .sq-pct {
       font-size: 16px; font-weight: 900; color: var(--berry-dark);
@@ -431,20 +432,14 @@
 
     <!-- 分頁 2：下午討論＆留言 -->
     <div id="tabDiscuss" class="tab-section">
+      <!-- 小組長點方塊直接查看組員名單 -->
       <div class="card">
-        <div class="card-title" style="margin-bottom:10px;">⭐ 各組小組長與紀錄手名單</div>
-        <div style="font-size:18px;line-height:1.75;color:#111827;">
-          • <strong>方針*（培德班）</strong>｜小組長：周立人 ／ 紀錄：簡瑜廷<br>
-          • <strong>方針A</strong>｜小組長：蕭金生 ／ 紀錄：李昀<br>
-          • <strong>方針B</strong>｜小組長：林櫻桃 ／ 紀錄：夏勤美<br>
-          • <strong>方針C</strong>｜小組長：余玉菁 ／ 紀錄：李佳蓉<br>
-          • <strong>方針D</strong>｜小組長：陳權信 ／ 紀錄：鄭雅萍<br>
-          • <strong>海外*</strong>｜小組長：蘇靖閔 ／ 紀錄：林淑慧<br>
-          • <strong>海外A</strong>｜小組長：詹智閎 ／ 紀錄：熊瑋婷<br>
-          • <strong>壇務A</strong>｜小組長：陳美吟 ／ 紀錄：孔佳靜<br>
-          • <strong>壇務B</strong>｜小組長：呂紹同 ／ 紀錄：陳佳懋<br>
-          • <strong>壇務C</strong>｜小組長：王佐祺 ／ 紀錄：簡鈺明
+        <div class="card-title-row">
+          <div class="card-title">👥 小組長查組員名單（點組別展開）</div>
+          <button type="button" class="sync-btn" onclick="syncFromSheet()">更新狀態</button>
         </div>
+        <div class="family-hint" style="margin-top:0;">點選自己的討論組別方塊，即可查看本組所有組員、小組長／紀錄手與報到出席狀態（未到會排在前面）。</div>
+        <div id="discussGroupGrid" class="class-grid"></div>
       </div>
 
       <div class="card">
@@ -558,8 +553,23 @@
   <script>
     const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbwORHlReKPv75XtHjChmryzLMRXnAVfOW-22y8zsboY8cW19ZTdP9gOjkI9k-g7J1h-TA/exec";
 
+    // 10 組討論組別小組長與紀錄手設定
+    const DISCUSS_LEADERS = [
+      { key: "方針*", label: "方針*（培德班）", leader: "周立人", recorder: "簡瑜廷" },
+      { key: "方針A", label: "方針A", leader: "蕭金生", recorder: "李昀" },
+      { key: "方針B", label: "方針B", leader: "林櫻桃", recorder: "夏勤美" },
+      { key: "方針C", label: "方針C", leader: "余玉菁", recorder: "李佳蓉" },
+      { key: "方針D", label: "方針D", leader: "陳權信", recorder: "鄭雅萍" },
+      { key: "海外*", label: "海外*", leader: "蘇靖閔", recorder: "林淑慧" },
+      { key: "海外A", label: "海外A", leader: "詹智閎", recorder: "熊瑋婷" },
+      { key: "壇務A", label: "壇務A", leader: "陳美吟", recorder: "孔佳靜" },
+      { key: "壇務B", label: "壇務B", leader: "呂紹同", recorder: "陳佳懋" },
+      { key: "壇務C", label: "壇務C", leader: "王佐祺", recorder: "簡鈺明" }
+    ];
+
     let members = [];
     let expandedGroup = null;
+    let expandedDiscussGroup = null;
     let selectedKeys = new Set();
     let dirSelectedGroup = "全部";
     let manualWalkinOpen = false;
@@ -577,6 +587,7 @@
     const submitCheckinBtn = document.getElementById("submitCheckinBtn");
     const statusMsg = document.getElementById("statusMsg");
     const classGridContainer = document.getElementById("classGridContainer");
+    const discussGroupGrid = document.getElementById("discussGroupGrid");
 
     const openWalkinBtn = document.getElementById("openWalkinBtn");
     const walkinPanel = document.getElementById("walkinPanel");
@@ -616,7 +627,10 @@
         const targetId = btn.getAttribute("data-tab");
         document.getElementById(targetId).classList.add("active");
         if (targetId === "tabDirectory") renderDirectory();
-        if (targetId === "tabDiscuss") loadDiscussions();
+        if (targetId === "tabDiscuss") {
+          renderDiscussGroupGrid();
+          loadDiscussions();
+        }
       });
     });
 
@@ -701,10 +715,10 @@
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function switchToCheckinWithPerson(name) {
@@ -901,6 +915,7 @@
 
         refreshNameDatalist();
         renderSummaryAndGroups();
+        renderDiscussGroupGrid();
         renderFamilyCards();
         renderDirectory();
 
@@ -927,6 +942,7 @@
         });
         members = members.map(m => personKey(m) === personKey(item) ? { ...m, checked: false, status: "", checkinTime: "" } : m);
         renderSummaryAndGroups();
+        renderDiscussGroupGrid();
         renderFamilyCards();
         renderDirectory();
         statusMsg.className = "status-msg ok";
@@ -963,6 +979,7 @@
         members = members.map(m => targetSet.has(personKey(m)) ? { ...m, checked: true, status: "已報到", checkinTime: nowStr } : m);
         selectedKeys.clear();
         renderSummaryAndGroups();
+        renderDiscussGroupGrid();
         renderFamilyCards();
         renderDirectory();
         statusMsg.className = "status-msg ok";
@@ -978,6 +995,7 @@
       }
     });
 
+    // 區域組別出席統計
     function renderSummaryAndGroups() {
       const totalExpected = members.length;
       const totalChecked = members.filter(m => m.checked).length;
@@ -1069,6 +1087,97 @@
       });
     }
 
+    // 下午討論組別方塊（供小組長點開查看組員名單與報到狀態）
+    function renderDiscussGroupGrid() {
+      if (!discussGroupGrid) return;
+      discussGroupGrid.innerHTML = "";
+
+      const getGroupMembers = (def) => members.filter(m => {
+        const dg = (m.discussGroup || "").trim();
+        return dg === def.key || dg === def.label || dg.startsWith(def.key);
+      });
+
+      DISCUSS_LEADERS.forEach((def, idx) => {
+        const list = getGroupMembers(def);
+        const expected = list.length;
+        const checked = list.filter(m => m.checked).length;
+        const unarrived = expected - checked;
+        const isOpen = expandedDiscussGroup === def.key;
+
+        const sqCard = document.createElement("div");
+        sqCard.className = `sq-card ${isOpen ? "open" : ""}`;
+        sqCard.innerHTML = `
+          <div class="sq-name">${escapeHtml(def.label)}</div>
+          <div class="sq-sub">長：${escapeHtml(def.leader)}<br>記：${escapeHtml(def.recorder)}</div>
+          <div class="sq-ratio">${expected > 0 ? `${checked} / ${expected}` : "—"}</div>
+          ${expected > 0 ? `
+            <div class="sq-unarrived ${unarrived > 0 ? "has-miss" : "all-here"}">
+              ${unarrived > 0 ? `未到 ${unarrived} 人` : "全員到齊"}
+            </div>
+          ` : `<div class="sq-sub">尚無對應名單</div>`}
+        `;
+        sqCard.addEventListener("click", () => {
+          expandedDiscussGroup = expandedDiscussGroup === def.key ? null : def.key;
+          renderDiscussGroupGrid();
+        });
+        discussGroupGrid.appendChild(sqCard);
+
+        const isEndOfRow = ((idx + 1) % 2 === 0) || (idx === DISCUSS_LEADERS.length - 1);
+        if (isEndOfRow && expandedDiscussGroup) {
+          const openIndex = DISCUSS_LEADERS.findIndex(d => d.key === expandedDiscussGroup);
+          if (Math.floor(openIndex / 2) === Math.floor(idx / 2)) {
+            const openDef = DISCUSS_LEADERS[openIndex];
+            const openList = getGroupMembers(openDef);
+            const sorted = [...openList].sort((a, b) => Number(a.checked) - Number(b.checked));
+
+            const panel = document.createElement("div");
+            panel.className = "class-panel open";
+            panel.innerHTML = `
+              <div class="panel-header">
+                <div class="panel-title">${escapeHtml(openDef.label)} 組員名單（共 ${openList.length} 人）</div>
+                <button type="button" class="close-panel-btn">收合</button>
+              </div>
+              <div style="font-size:16px;font-weight:800;color:#14532d;margin-bottom:10px;">
+                ⭐ 小組長：${escapeHtml(openDef.leader)} ｜ ✍️ 紀錄手：${escapeHtml(openDef.recorder)}
+              </div>
+            `;
+            panel.querySelector(".close-panel-btn").addEventListener("click", () => {
+              expandedDiscussGroup = null;
+              renderDiscussGroupGrid();
+            });
+
+            if (sorted.length === 0) {
+              const empty = document.createElement("div");
+              empty.style.cssText = "color:#6b7280;font-size:17px;padding:8px 0;";
+              empty.textContent = "目前尚未同步到此組組員，請按右上角「更新狀態」。";
+              panel.appendChild(empty);
+            } else {
+              sorted.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "roster-row";
+                const roleBadge = item.discussRole ? ` <span class="role-badge" style="font-size:15px;">★ ${escapeHtml(item.discussRole)}</span>` : "";
+                row.innerHTML = `
+                  <div class="roster-top">
+                    <div>
+                      <strong>${escapeHtml(item.name)}</strong>${roleBadge}
+                      ${item.checked ? `<span class="badge done">已報到</span>` : `<span class="badge todo">未到</span>`}
+                    </div>
+                    <button type="button" class="mini-btn">查詢／報到</button>
+                  </div>
+                  <div style="margin-top:6px;font-size:17px;color:#374151;font-weight:700;">
+                    組別：${escapeHtml(item.group || "—")} ｜ 道職：${escapeHtml(item.role || "道親")} ｜ 🚗 ${escapeHtml(item.transport || "未填")}
+                  </div>
+                `;
+                row.querySelector(".mini-btn").addEventListener("click", () => switchToCheckinWithPerson(item.name));
+                panel.appendChild(row);
+              });
+            }
+            discussGroupGrid.appendChild(panel);
+          }
+        }
+      });
+    }
+
     function renderDirectory() {
       const groupOrder = [];
       const groupMap = new Map();
@@ -1131,6 +1240,7 @@
           members = json.members;
           refreshNameDatalist();
           renderSummaryAndGroups();
+          renderDiscussGroupGrid();
           renderDirectory();
           if (nameInput.value.trim()) renderFamilyCards();
           const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" });
