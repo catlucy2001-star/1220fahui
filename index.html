@@ -1007,12 +1007,20 @@
         const pct = expected > 0 ? Math.round((checked / expected) * 100) : 0;
         const isOpen = expandedGroup === grp;
 
+        const checked = list.filter(m => m.checked).length;
+        const unarrived = expected - checked;
+        const pct = expected > 0 ? Math.round((checked / expected) * 100) : 0;
+        const isOpen = expandedGroup === grp;
+
         const sqCard = document.createElement("div");
         sqCard.className = `sq-card ${isOpen ? "open" : ""}`;
         sqCard.innerHTML = `
           <div class="sq-name">${escapeHtml(grp)}</div>
           <div class="sq-ratio">${checked} / ${expected}</div>
           <div class="sq-pct">${pct}%</div>
+          <div class="sq-unarrived ${unarrived > 0 ? "has-miss" : "all-here"}">
+            ${unarrived > 0 ? `未到 ${unarrived} 人` : "全員到齊"}
+          </div>
         `;
         sqCard.addEventListener("click", () => {
           expandedGroup = expandedGroup === grp ? null : grp;
